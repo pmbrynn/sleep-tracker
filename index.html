@@ -49,8 +49,7 @@ button,input,textarea{font:inherit;color:inherit}
 .pn.lt{background:var(--light);color:var(--ink)}.pn.lt h2{border-color:#bacbd0}
 .pn.dk{background:var(--navy);color:var(--ink2)}.pn.dk h2{border-color:#6b7279;color:#f1e5d1}
 .pn svg{display:block;width:100%;margin-top:clamp(6px,1vw,14px);touch-action:manipulation}
-.lg{display:flex;gap:12px;justify-content:flex-end;font-size:13px;margin-top:6px;color:#b9c1cc}
-.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.tl{display:inline-block;width:.85em;height:.14em;min-height:3px;border-radius:2px;margin:0 .1em 0 .28em;vertical-align:.3em}
 .hit{fill:transparent;cursor:pointer}.lt .hit:hover{fill:rgba(60,100,100,.07)}.dk .hit:hover{fill:rgba(255,255,255,.05)}
 .bar{transform-box:fill-box;transform-origin:left center}
 .draw{animation:ink .7s cubic-bezier(.3,.75,.25,1) both}
@@ -76,8 +75,7 @@ body[data-only] .p-pattern{grid-column:auto}
 <main class="board" id="board">
   <section class="pn lt p-pattern" data-k="pattern"><h2>수면 패턴</h2><svg id="sv-pattern" aria-label="수면 패턴"></svg></section>
   <section class="pn dk p-hours" data-k="hours"><h2>수면 시간</h2><svg id="sv-hours" aria-label="수면 시간"></svg></section>
-  <section class="pn dk p-cond" data-k="cond"><h2>숙면 · 기상 컨디션</h2><svg id="sv-cond" aria-label="숙면 기상 컨디션"></svg>
-    <div class="lg"><span><i id="lgDeep"></i>숙면</span><span><i id="lgWake"></i>기상</span></div></section>
+  <section class="pn dk p-cond" data-k="cond"><h2>숙면<i class="tl" id="lgDeep"></i> · 기상<i class="tl" id="lgWake"></i> 컨디션</h2><svg id="sv-cond" aria-label="숙면 기상 컨디션"></svg></section>
 </main>
 
 <style>
