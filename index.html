@@ -45,11 +45,11 @@ button,input,textarea{font:inherit;color:inherit}
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2vw,30px);padding:clamp(10px,2vw,20px) clamp(10px,2.4vw,36px) clamp(14px,2.4vw,36px)}
 .pn{border-radius:clamp(18px,2.8vw,44px);padding:clamp(20px,3vw,46px) clamp(10px,1.8vw,28px) clamp(14px,2vw,30px) clamp(8px,1.4vw,22px)}
-.pn h2{font-weight:400;font-size:clamp(16px,1.9vw,28px);line-height:1.1;margin:0 0 0 clamp(4px,.6vw,10px);padding-bottom:clamp(8px,1.2vw,18px);border-bottom:1.5px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn h2{font-weight:400;font-size:clamp(18px,2.6vw,32px);line-height:1.1;margin:0 0 0 clamp(4px,.6vw,10px);padding-bottom:clamp(8px,1.2vw,18px);border-bottom:1.5px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn.lt{background:var(--light);color:var(--ink)}.pn.lt h2{border-color:#bacbd0}
 .pn.dk{background:var(--navy);color:var(--ink2)}.pn.dk h2{border-color:#6b7279;color:#f1e5d1}
 .pn svg{display:block;width:100%;margin-top:clamp(6px,1vw,14px);touch-action:manipulation}
-.hl{--c:transparent;background:linear-gradient(transparent 60%,color-mix(in srgb,var(--c) 70%,transparent) 60%,color-mix(in srgb,var(--c) 70%,transparent) 88%,transparent 88%);padding:0 .06em}
+.hl{--c:transparent;position:relative;z-index:0;padding:0 .06em}.hl::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:58%;height:30%;border-radius:999px;background:color-mix(in srgb,var(--c) 70%,transparent)}
 .hit{fill:transparent;cursor:pointer}.lt .hit:hover{fill:rgba(60,100,100,.07)}.dk .hit:hover{fill:rgba(255,255,255,.05)}
 .bar{transform-box:fill-box;transform-origin:left center}
 .draw{animation:ink .7s cubic-bezier(.3,.75,.25,1) both}
