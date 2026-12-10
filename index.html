@@ -56,7 +56,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes ink{from{transform:scaleX(0)}}
 .dot{transform-box:fill-box;transform-origin:center}.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{from{transform:scale(0)}}
-@media(max-width:1180px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.p-pattern{grid-column:1/-1}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.p-pattern{grid-column:1/-1}}
 body[data-only] .board{grid-template-columns:minmax(0,1fr)}
 body[data-only] .p-pattern{grid-column:auto}
 </style>
@@ -201,7 +201,7 @@ function tint(base,seed){const [h,s,l]=hsl(base),r=rnd(seed);
 const dur=segs=>segs.reduce((a,[s,e])=>{const d=(toMin(e)-toMin(s)+1440)%1440;return a+d},0);
 const col=s=>PAL[S.colors[s]];
 
-let RH=24;
+let RH=24,RHcap=Infinity;
 function geom(svg){
   const W=svg.clientWidth,L=Math.round(RH*1.35),T=Math.round(RH*1.25),R=Math.round(RH*.6);
   return {W,L,T,R,gw:W-L-R,H:T+31*RH+4};
@@ -233,10 +233,10 @@ function fitTitles(){const b=$('board');b.style.setProperty('--tfs','28px');
   if(k<1)b.style.setProperty('--tfs',Math.max(16,Math.floor(28*k))+'px')}
 function hits(g,dl){let o='';for(let d=1;d<=dl;d++)o+=`<rect class="hit" data-d="${d}" x="0" y="${g.T+(d-1)*RH}" width="${g.W}" height="${RH}"/>`;return o}
 
-function draw(){
+function render(){
   fitTitles();
   const bw=$('board').clientWidth;
-  RH=Math.max(16,Math.min(32,(document.body.dataset.only?bw/22:bw/46)));
+  RH=Math.min(RHcap,Math.max(16,Math.min(32,(document.body.dataset.only?bw/22:bw/46))));
   const dl=new Date(Y,M+1,0).getDate(),D=data();
   $('ym').textContent=`${Y}년 ${M+1}월`;
   $('sampleNote').hidden=!isSample();
@@ -291,8 +291,16 @@ function draw(){
      memo+=`<text x="${mx}" y="${g.T+(d-.5)*RH+mf*.36}" font-size="${mf}" fill="#e9e4da">${esc(t)}</text>`}
    s.setAttribute('height',g.H);
    s.innerHTML=frame(g,dl,false,vl,lb)+lineChart(dp,col('deep'),g)+lineChart(wk,col('wake'),g)+memo+hits(g,dl);}
+}
+// 위젯 높이에 맞춰 줄 높이를 줄여서 스크롤 없이 한 화면에 보이게
+function draw(){
+  const de=document.documentElement;RHcap=Infinity;de.style.overflow='hidden';render();
+  const stacked=getComputedStyle($('board')).gridTemplateColumns.split(' ').length===2?2:1;
+  for(let i=0;i<4;i++){const over=de.scrollHeight-innerHeight;if(over<=1||RH<=10)break;RHcap=Math.max(10,RH-over/(32.3*stacked)-.15);render()}
+  if(de.scrollHeight-innerHeight>1)de.style.overflow='';
   lastDrawn=null;
 }
+addEventListener('resize',()=>draw());
 
 // 편집
 let cur=null,tmp=null;
