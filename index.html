@@ -142,7 +142,10 @@ textarea{width:100%;min-height:80px;background:#1c1c1e;border:1px solid #3c3c42;
 <script>
 {
 const API_URL='https://sleep-tracker.pm-brynn.workers.dev';   // 배포한 Cloudflare Worker 주소 (예: https://sleep-tracker.xxx.workers.dev)
-const KEY='sleepTracker.v1';
+const WHO_NAMES={jeongbin:'정빈',kyungsoo:'경수'};
+const WHO=(()=>{const w=new URLSearchParams(location.search).get('db');return WHO_NAMES[w]?w:'jeongbin'})();
+const NS=WHO==='jeongbin'?'':'.'+WHO;   // 사람마다 이 기기 저장 공간을 따로 씀
+const KEY='sleepTracker.v1'+NS;
 const qs=new URLSearchParams(location.search);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 let API=(qs.get('api')||ls('sleepTracker.api')||API_URL||'').trim().replace(/\/+$/,'');
@@ -238,7 +241,7 @@ function render(){
   const bw=$('board').clientWidth;
   RH=Math.min(RHcap,Math.max(16,Math.min(32,(document.body.dataset.only?bw/22:bw/46))));
   const dl=new Date(Y,M+1,0).getDate(),D=data();
-  $('ym').textContent=`${Y}년 ${M+1}월`;
+  $('ym').textContent=`${WHO_NAMES[WHO]} · ${Y}년 ${M+1}월`;
   $('sampleNote').hidden=!isSample();
   $('lgDeep').style.setProperty('--c',col('deep'));$('lgWake').style.setProperty('--c',col('wake'));
   const rows=[];for(let d=1;d<=dl;d++){const e=D[key(Y,M,d)];if(e)rows.push([d,e])}
@@ -335,11 +338,11 @@ $('prev').onclick=()=>{M--;if(M<0){M=11;Y--}draw();pull()};
 $('next').onclick=()=>{M++;if(M>11){M=0;Y++}draw();pull()};
 
 // 노션 동기화 (Worker 경유). 못 보낸 변경은 P에 모아 두었다가 다시 보냄
-let P={};try{P=JSON.parse(ls('sleepTracker.pending'))||{}}catch(e){}
-const saveP=()=>ls('sleepTracker.pending',JSON.stringify(P));
+let P={};try{P=JSON.parse(ls('sleepTracker.pending'+NS))||{}}catch(e){}
+const saveP=()=>ls('sleepTracker.pending'+NS,JSON.stringify(P));
 function status(t,k){const el=$('sync');el.hidden=!t;el.textContent=t||'';el.dataset.k=k||''}
 async function api(method,path,body){
-  const r=await fetch(API+path,{method,headers:{'x-tracker-key':TK,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const r=await fetch(API+path+(path.includes('?')?'&':'?')+'db='+WHO,{method,headers:{'x-tracker-key':TK,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   if(r.status===401)throw Object.assign(new Error('key'),{key:1});
   if(!r.ok)throw new Error('http '+r.status);
   return r.json()}
