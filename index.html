@@ -45,7 +45,7 @@ button,input,textarea{font:inherit;color:inherit}
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2vw,30px);padding:clamp(10px,2vw,20px) clamp(10px,2.4vw,36px) clamp(14px,2.4vw,36px)}
 .pn{border-radius:clamp(18px,2.8vw,44px);padding:clamp(20px,3vw,46px) clamp(10px,1.8vw,28px) clamp(14px,2vw,30px) clamp(8px,1.4vw,22px)}
-.pn h2{font-weight:400;font-size:clamp(18px,2.6vw,28px);line-height:1.1;margin:0 0 0 clamp(4px,.6vw,10px);padding-bottom:clamp(8px,1.2vw,18px);border-bottom:1.5px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn h2{font-weight:400;font-size:var(--tfs,28px);line-height:1.1;margin:0 0 0 clamp(4px,.6vw,10px);padding-bottom:clamp(8px,1.2vw,18px);border-bottom:1.5px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn.lt{background:var(--light);color:var(--ink)}.pn.lt h2{border-color:#bacbd0}
 .pn.dk{background:var(--navy);color:var(--ink2)}.pn.dk h2{border-color:#6b7279;color:#f1e5d1}
 .pn svg{display:block;width:100%;margin-top:clamp(6px,1vw,14px);touch-action:manipulation}
@@ -56,7 +56,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes ink{from{transform:scaleX(0)}}
 .dot{transform-box:fill-box;transform-origin:center}.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{from{transform:scale(0)}}
-@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.p-pattern{grid-column:1/-1}}
+@media(max-width:1180px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.p-pattern{grid-column:1/-1}}
 body[data-only] .board{grid-template-columns:minmax(0,1fr)}
 body[data-only] .p-pattern{grid-column:auto}
 </style>
@@ -227,9 +227,14 @@ function bar(x1,x2,cy,h,c,anim){
   const rx=h*.3;
   return `<g class="bar${anim?' draw':''}" filter="url(#mk)"><rect x="${x1}" y="${cy-h/2}" width="${x2-x1}" height="${h}" rx="${rx}" fill="${c}" opacity=".88"/><rect x="${x1}" y="${cy-h/2}" width="${Math.min(h*.55,x2-x1)}" height="${h}" rx="${rx}" fill="${c}" opacity=".55"/><rect x="${Math.max(x1,x2-h*.45)}" y="${cy-h/2}" width="${Math.min(h*.45,x2-x1)}" height="${h}" rx="${rx}" fill="${c}" opacity=".45"/></g>`;
 }
+// 타이틀은 28px. 가장 긴 제목이 칸에 안 들어갈 때만 세 제목을 같은 크기로 줄임
+function fitTitles(){const b=$('board');b.style.setProperty('--tfs','28px');
+  let k=1;for(const h of document.querySelectorAll('.pn:not([hidden]) h2'))if(h.scrollWidth>h.clientWidth)k=Math.min(k,h.clientWidth/h.scrollWidth);
+  if(k<1)b.style.setProperty('--tfs',Math.max(16,Math.floor(28*k))+'px')}
 function hits(g,dl){let o='';for(let d=1;d<=dl;d++)o+=`<rect class="hit" data-d="${d}" x="0" y="${g.T+(d-1)*RH}" width="${g.W}" height="${RH}"/>`;return o}
 
 function draw(){
+  fitTitles();
   const bw=$('board').clientWidth;
   RH=Math.max(16,Math.min(32,(document.body.dataset.only?bw/22:bw/46)));
   const dl=new Date(Y,M+1,0).getDate(),D=data();
