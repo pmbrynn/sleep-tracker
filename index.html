@@ -44,8 +44,8 @@ button,input,textarea{font:inherit;color:inherit}
 
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2vw,30px);padding:clamp(10px,2vw,20px) clamp(10px,2.4vw,36px) clamp(14px,2.4vw,36px)}
-.pn{border-radius:clamp(18px,2.8vw,44px);padding:clamp(12px,2vw,30px) clamp(10px,1.8vw,28px) clamp(14px,2vw,30px) clamp(8px,1.4vw,22px)}
-.pn h2{font-weight:400;font-size:clamp(18px,2.4vw,36px);line-height:1.1;margin:0 0 0 clamp(4px,.6vw,10px);padding-bottom:clamp(8px,1.2vw,18px);border-bottom:1.5px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn{border-radius:clamp(18px,2.8vw,44px);padding:clamp(20px,3vw,46px) clamp(10px,1.8vw,28px) clamp(14px,2vw,30px) clamp(8px,1.4vw,22px)}
+.pn h2{font-weight:400;font-size:clamp(16px,1.9vw,28px);line-height:1.1;margin:0 0 0 clamp(4px,.6vw,10px);padding-bottom:clamp(8px,1.2vw,18px);border-bottom:1.5px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn.lt{background:var(--light);color:var(--ink)}.pn.lt h2{border-color:#c2ccce}
 .pn.dk{background:var(--navy);color:var(--ink2)}.pn.dk h2{border-color:#656c76;color:#ebe7de}
 .pn svg{display:block;width:100%;margin-top:clamp(6px,1vw,14px);touch-action:manipulation}
@@ -213,8 +213,11 @@ function frame(g,dim,light,vl,labels){
   const LC=light?['#d4dcdf','#b4bfc3','#9da8ac']:['#363d47','#363d47','#6d7176'],tx=light?'#2d3945':'#e2e3e5';
   const fs=Math.max(11,Math.min(17,RH*.58));
   let o='';
-  for(let i=0;i<=31;i++){const y=T+i*RH;o+=`<line x1="${L-RH*.3}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${LC[i%5===0&&i<31?2:0]}"/>`}
-  for(const [x,lv] of vl)o+=`<line x1="${x}" x2="${x}" y1="${T-RH*.25}" y2="${T+31*RH}" stroke="${LC[lv]}"/>`;
+  // 연한 선 → 중간 선 → 진한 선 순서로 그려서 진한 선이 위에 오게
+  const ln=[];
+  for(let i=0;i<=31;i++){const y=T+i*RH;ln.push([i%5===0&&i<31?2:0,`x1="${L-RH*.3}" x2="${W-R}" y1="${y}" y2="${y}"`])}
+  for(const [x,lv] of vl)ln.push([lv,`x1="${x}" x2="${x}" y1="${T-RH*.25}" y2="${T+31*RH}"`]);
+  for(const lv of [0,1,2])for(const [l,a] of ln)if(l===lv)o+=`<line ${a} stroke="${LC[lv]}"/>`;
   const step=g.gw/labels.length<fs*1.3?2:1;
   labels.forEach(([x,t],i)=>{if(i%step===0||i===labels.length-1)o+=`<text x="${x}" y="${T-RH*.45}" font-size="${fs}" fill="${tx}" text-anchor="middle">${t}</text>`});
   for(let d=1;d<=31;d++){const on=d<=dl,today=Y===now.getFullYear()&&M===now.getMonth()&&d===now.getDate();
